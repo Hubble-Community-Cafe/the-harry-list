@@ -16,6 +16,11 @@
   "engines": {
     "node": ">=26"
   },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^7.0.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "vitest": "^5.1.2"
+  },
   "overrides": {
     "eslint-plugin-react-hooks": {
       "eslint": "^10.10.0"
@@ -24,7 +29,7 @@
       "typescript": "~6.0.3"
     }
   },
-  "//": "overrides: npm only honours them at the workspace root. Keep the eslint and typescript ranges equal to the apps' devDependencies (the apps used \"$eslint\"/\"$typescript\", which cannot resolve here).",
+  "//": "overrides: npm only honours them at the workspace root. Keep the eslint and typescript ranges equal to the apps' devDependencies (the apps used \"$eslint\"/\"$typescript\", which cannot resolve here). devDependencies: the test tooling is declared only here so npm can install it at the root only; declared per workspace, Dependabot's lockfile nested vitest inside each app and jest-dom's matcher types stopped resolving. CI's Frontend Sync Check enforces this.",
   "allowScripts": {
     "@sentry/cli@2.58.6": true,
     "@tybys/wasm-util@0.10.3": true
