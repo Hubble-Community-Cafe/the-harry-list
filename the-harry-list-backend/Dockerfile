@@ -12,7 +12,7 @@ RUN mvn -B clean package -DskipTests
 # than the Ubuntu-based tag. Safe for this app: it is pure Java (no native libraries), the PDF
 # export uses OpenPDF's built-in fonts (no system fonts needed), and the JDK bundles its own
 # timezone data, so TZ=Europe/Amsterdam works without the OS tzdata package.
-FROM eclipse-temurin:25-jre-alpine@sha256:e1898fd6a11fc965a994d8ace186fd3585aeb636cf8f05f47a723fcfee0b0918
+FROM eclipse-temurin:25-jre-alpine@sha256:69c2a26e9894016e274c880fa542956d005b3755f84db765145185e87405bd89
 WORKDIR /app
 
 # Pull the latest Alpine security fixes: the temurin base image is rebuilt less often than Alpine
