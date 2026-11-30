@@ -54,6 +54,41 @@ jobs:
             console.log('All shared dependency versions are aligned.');
           "
 
+      # The test tooling (vitest, @vitest/*, jest-dom) must exist exactly once, at the workspace
+      # root: jest-dom's matcher types augment the 'vitest' module, which it resolves from the
+      # root, and vitest loads @vitest/coverage-v8 the same way. Grouped Dependabot bumps kept
+      # nesting copies inside the apps (2026-11-16, -23, -30), breaking every frontend build.
+      # So these packages are declared only in the root package.json, and the lockfile may not
+      # nest them.
+      - name: Check test tooling is hoisted
+        run: |
+          node -e "
+            const rootOnly = ['vitest', '@vitest/coverage-v8', '@testing-library/jest-dom'];
+            const dirs = ['the-harry-list-shared', 'the-harry-list-public', 'the-harry-list-admin'];
+            let errors = 0;
+            for (const dir of dirs) {
+              const pkg = require('./' + dir + '/package.json');
+              for (const group of ['dependencies', 'devDependencies', 'peerDependencies']) {
+                for (const dep of rootOnly) {
+                  if (pkg[group]?.[dep]) {
+                    errors++;
+                    console.log('::error::' + dep + ' is declared in ' + dir + '/package.json; declare it only in the root package.json.');
+                  }
+                }
+              }
+            }
+            const nested = /\/node_modules\/(vitest|@vitest\/[^/]+|@testing-library\/jest-dom)$/;
+            for (const path of Object.keys(require('./package-lock.json').packages)) {
+              if (path.startsWith('node_modules/') && !path.includes('/node_modules/')) continue;
+              if (nested.test(path)) {
+                errors++;
+                console.log('::error::package-lock.json nests ' + path + '; run npm dedupe at the repo root and commit the lockfile.');
+              }
+            }
+            if (errors) process.exit(1);
+            console.log('Test tooling is declared and installed only at the workspace root.');
+          "
+
   version-check:
     name: Version Bump Check
     runs-on: ubuntu-latest
