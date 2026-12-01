@@ -120,6 +120,8 @@ Both frontends send an enforcing Content-Security-Policy. It differs per app, so
 ### Versioning
 Use pinned version tags in your Portainer stack (e.g., `0.9.0`) rather than `latest`. This ensures rollbacks are reliable.
 
+The release version is the title of the release PR from `develop` into `main`, for example `v1.16.0`. The `Release Title Check` fails unless the title is `vX.Y.Z` and higher than the last release tag. After the merge, CI reads the title back and uses it for the image tags, the Sentry releases and the GitHub release, whose notes are generated from the PR's commits (dependency updates in their own section). The versions in `package.json` and `pom.xml` stay `0.0.0` and are never bumped; local builds report `0.0.0`.
+
 ### Database
 - The schema is managed by Flyway. Migrations live in `the-harry-list-backend/src/main/resources/db/migration` and run automatically when the backend starts; there are no manual migration steps anymore.
 - Hibernate only validates (`SPRING_JPA_HIBERNATE_DDL_AUTO=validate`, also in the Portainer template). Never use `update`: it hides a missing migration until production.

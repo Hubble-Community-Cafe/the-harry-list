@@ -24,9 +24,14 @@ RUN npm ci --include=optional
 COPY the-harry-list-shared/ ./the-harry-list-shared/
 COPY the-harry-list-admin/ ./the-harry-list-admin/
 
+# Release version (the release PR title, passed by CI); empty falls back to package.json's 0.0.0.
+# Declared here, after npm ci, so a new version does not invalidate the dependency layer.
+ARG APP_VERSION=
+
 # Build the application (SENTRY_AUTH_TOKEN enables source map upload to Sentry)
 RUN --mount=type=secret,id=SENTRY_AUTH_TOKEN \
     SENTRY_AUTH_TOKEN=$(cat /run/secrets/SENTRY_AUTH_TOKEN 2>/dev/null) \
+    APP_VERSION="$APP_VERSION" \
     npm run build --workspace the-harry-list-admin
 
 # Production stage
