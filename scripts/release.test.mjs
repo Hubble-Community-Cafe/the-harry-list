@@ -1,4 +1,4 @@
-// Run with: node --test scripts/
+// Run with: node --test 'scripts/*.test.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { checkReleaseTitle, compareVersions, formatReleaseNotes, latestVersion, parseReleaseTitle } from './release.mjs'
