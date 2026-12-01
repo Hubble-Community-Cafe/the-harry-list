@@ -12,7 +12,7 @@ inputs:
     description: Short name for the SARIF file and the Security tab category, e.g. backend
     required: true
   version:
-    description: Project version, tagged as v<version>
+    description: Release version (X.Y.Z, from the release PR title), tagged as v<version> and passed to the build as APP_VERSION
     required: true
   context:
     description: Docker build context
@@ -51,6 +51,8 @@ runs:
         push: false
         tags: ${{ steps.meta.outputs.tags }}
         labels: ${{ steps.meta.outputs.labels }}
+        build-args: |
+          APP_VERSION=${{ inputs.version }}
         cache-from: type=gha
         cache-to: type=gha,mode=max
 
@@ -64,6 +66,8 @@ runs:
         push: false
         tags: ${{ steps.meta.outputs.tags }}
         labels: ${{ steps.meta.outputs.labels }}
+        build-args: |
+          APP_VERSION=${{ inputs.version }}
         cache-from: type=gha
         cache-to: type=gha,mode=max
         secrets: |

@@ -89,51 +89,6 @@ jobs:
             console.log('Test tooling is declared and installed only at the workspace root.');
           "
 
-  version-check:
-    name: Version Bump Check
-    runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request'
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 0
-
-      - name: Check version was bumped
-        run: |
-          PR_VERSION=$(node -p "require('./the-harry-list-public/package.json').version")
-          MAIN_VERSION=$(git show origin/main:the-harry-list-public/package.json | node -p "JSON.parse(require('fs').readFileSync('/dev/stdin','utf8')).version")
-
-          echo "PR version:   $PR_VERSION"
-          echo "Main version: $MAIN_VERSION"
-
-          if [ "$PR_VERSION" = "$MAIN_VERSION" ]; then
-            echo "::error::Version has not been bumped. Update the version in package.json (both frontends) and pom.xml before merging."
-            exit 1
-          fi
-
-          # Verify all three packages have the same version
-          ADMIN_VERSION=$(node -p "require('./the-harry-list-admin/package.json').version")
-          BACKEND_VERSION=$(sed -n '/<parent>/,/<\/parent>/d; s/.*<version>\(.*\)<\/version>.*/\1/p' the-harry-list-backend/pom.xml | head -1)
-
-          echo "Admin version:   $ADMIN_VERSION"
-          echo "Backend version: $BACKEND_VERSION"
-
-          MISMATCH=false
-          if [ "$PR_VERSION" != "$ADMIN_VERSION" ]; then
-            echo "::error::Admin version ($ADMIN_VERSION) does not match public version ($PR_VERSION)"
-            MISMATCH=true
-          fi
-          if [ "$PR_VERSION" != "$BACKEND_VERSION" ]; then
-            echo "::error::Backend version ($BACKEND_VERSION) does not match public version ($PR_VERSION)"
-            MISMATCH=true
-          fi
-
-          if [ "$MISMATCH" = true ]; then
-            exit 1
-          fi
-
-          echo "Version bumped from $MAIN_VERSION to $PR_VERSION across all packages."
-
   # ==================== BACKEND ====================
   backend-test:
     name: Backend Tests
@@ -285,7 +240,12 @@ jobs:
     permissions:
       contents: read
       packages: write
+      pull-requests: read
       security-events: write
+    # The release version and PR, for sentry-release and github-release.
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      pr: ${{ steps.version.outputs.pr }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -293,9 +253,23 @@ jobs:
         id: vars
         run: echo "owner=$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
 
-      - name: Extract project version
+      # The version is the title of the release PR (vX.Y.Z) that produced this push; package.json
+      # and pom.xml only hold 0.0.0. A push to main without such a PR stops here, before any build.
+      - name: Read release version from the merged PR title
         id: version
-        run: echo "version=$(node -p "require('./the-harry-list-public/package.json').version")" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PR_JSON=$(gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/pulls" \
+            --jq '[.[] | select(.base.ref == "main")][0] // empty')
+          if [ -z "$PR_JSON" ]; then
+            echo "::error::No PR into main found for ${{ github.sha }}. Release through a PR from develop titled vX.Y.Z."
+            exit 1
+          fi
+          VERSION=$(node scripts/release.mjs parse "$(jq -r '.title' <<<"$PR_JSON")")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "pr=$(jq -r '.number' <<<"$PR_JSON")" >> "$GITHUB_OUTPUT"
+          echo "Releasing v$VERSION"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
@@ -366,10 +340,6 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Extract version
-        id: version
-        run: echo "version=$(node -p "require('./the-harry-list-public/package.json').version")" >> "$GITHUB_OUTPUT"
-
       - name: Create Sentry release
         uses: getsentry/action-release@2e505a70ff06dac263413242aa3617fec90134e5 # v3
         env:
@@ -377,10 +347,12 @@ jobs:
           SENTRY_ORG: stichting-bar-potential
         with:
           projects: ${{ matrix.project }}
-          version: ${{ matrix.project }}@${{ steps.version.outputs.version }}
+          version: ${{ matrix.project }}@${{ needs.docker-build-push.outputs.version }}
           environment: production
 
   # ==================== GITHUB RELEASE ====================
+  # Tag vX.Y.Z on the release commit, with notes generated from the release PR's commits
+  # (dependency bumps in their own section), so the PR description needs no change list.
   github-release:
     name: Create GitHub Release
     runs-on: ubuntu-latest
@@ -388,70 +360,34 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: write
+      pull-requests: read
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      VERSION: v${{ needs.docker-build-push.outputs.version }}
+      PR_NUMBER: ${{ needs.docker-build-push.outputs.pr }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      - name: Extract version
-        id: version
-        run: echo "version=$(node -p "require('./the-harry-list-public/package.json').version")" >> "$GITHUB_OUTPUT"
 
       - name: Check if tag already exists
         id: check-tag
         run: |
-          if git ls-remote --tags origin "v${{ steps.version.outputs.version }}" | grep -q .; then
+          if git ls-remote --tags origin "$VERSION" | grep -q .; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Get merged PR info
-        id: pr-info
-        if: steps.check-tag.outputs.exists == 'false'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          # Find the PR that was just merged for this push
-          PR_JSON=$(gh pr list --state merged --base main --json number,title,body --limit 1 \
-            --jq '.[0] // empty')
-
-          if [ -n "$PR_JSON" ]; then
-            PR_TITLE=$(echo "$PR_JSON" | jq -r '.title')
-            PR_NUMBER=$(echo "$PR_JSON" | jq -r '.number')
-            PR_BODY=$(echo "$PR_JSON" | jq -r '.body // ""')
-
-            echo "title=$PR_TITLE (#$PR_NUMBER)" >> "$GITHUB_OUTPUT"
-            echo "number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
-
-            # Write body to file to handle multiline
-            echo "$PR_BODY" > /tmp/pr_body.md
-          else
-            echo "title=Release v${{ steps.version.outputs.version }}" >> "$GITHUB_OUTPUT"
-            echo "" > /tmp/pr_body.md
-          fi
-
       - name: Create release
         if: steps.check-tag.outputs.exists == 'false'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          VERSION="v${{ steps.version.outputs.version }}"
-          PR_TITLE="${{ steps.pr-info.outputs.title }}"
-          PR_NUM="${{ steps.pr-info.outputs.number }}"
-
-          # Build release body
           {
-            if [ -n "$PR_TITLE" ]; then
-              echo "**$PR_TITLE**"
-              if [ -n "$PR_NUM" ]; then
-                echo "(#$PR_NUM)"
-              fi
-              echo ""
-            fi
-            if [ -s /tmp/pr_body.md ]; then
-              cat /tmp/pr_body.md
-            fi
+            echo "Release PR: #$PR_NUMBER"
+            echo ""
+            gh api --paginate "repos/${{ github.repository }}/pulls/$PR_NUMBER/commits" \
+              --jq '.[].commit.message | split("\n")[0]' | node scripts/release.mjs notes
           } > /tmp/release_body.md
 
           gh release create "$VERSION" \
+            --target "${{ github.sha }}" \
             --title "$VERSION" \
             --notes-file /tmp/release_body.md

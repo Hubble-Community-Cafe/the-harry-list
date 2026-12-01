@@ -1,0 +1,39 @@
+name: Release
+
+# The release version is the title of the PR into main (vX.Y.Z); ci.yml reads it back after the
+# merge to tag the images, the Sentry releases and the GitHub release. Its own workflow so that
+# editing a PR title re-runs only this check, not the whole CI.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # The release helpers (version from the title, release notes) are plain Node, tested with node --test.
+  release-scripts:
+    name: Release Script Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Test release helpers
+        run: node --test 'scripts/*.test.mjs'
+
+  release-title:
+    name: Release Title Check
+    runs-on: ubuntu-latest
+    if: github.base_ref == 'main'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0 # the v* tags, to check the new version is higher than the last release
+
+      - name: Check the PR title is the next release version
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: node scripts/release.mjs check "$PR_TITLE"

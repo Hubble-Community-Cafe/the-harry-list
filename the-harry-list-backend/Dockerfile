@@ -5,7 +5,10 @@ COPY pom.xml .
 # Resolve dependencies in their own layer, so a source-only change does not download them again.
 RUN mvn -q -B dependency:go-offline
 COPY src ./src
-RUN mvn -B clean package -DskipTests
+# Release version (the release PR title, passed by CI); feeds the Sentry release name. Declared
+# after go-offline so a new version does not invalidate the dependency layer.
+ARG APP_VERSION=0.0.0
+RUN mvn -B clean package -DskipTests -Dapp.version="$APP_VERSION"
 
 # Stage 2: Run backend
 # Alpine/musl JRE: a much smaller image with far fewer OS packages to trip vulnerability scanners
