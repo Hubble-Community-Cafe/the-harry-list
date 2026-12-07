@@ -6,9 +6,10 @@ Thanks for your interest in contributing to The Harry List! This is the reservat
 
 1. **Fork** the repository and clone your fork
 2. Set up local development (see [README.md](README.md#local-development))
-3. Create a feature branch from `main`:
+3. Create a branch from `develop`, named after its issue: `<issue#>-feature-<slug>` or `<issue#>-bug-<slug>`:
    ```bash
-   git checkout -b feature/your-feature-name
+   git checkout develop
+   git checkout -b 123-feature-calendar-recurrence
    ```
 
 ## Project Structure
@@ -67,30 +68,34 @@ docs: update calendar feed setup instructions
 
 ### Pull Requests
 
-- Open PRs against `main`
-- Fill in the PR template — describe what changed and why
+- Open PRs against `develop`. Only release PRs go into `main` (see [Releases](#releases))
+- Fill in the PR template: describe what changed and why
 - Make sure CI passes (tests + build)
 - All PRs require review from @PimVanLeeuwen before merging
 - Keep PRs focused — one feature or fix per PR
 
 ## Dependency Updates
 
-Dependency bumps are handled by Dependabot and do **not** follow the normal "open a PR against `main`" flow. They target a long-lived **`develop`** branch instead.
+Dependabot opens its PRs against `develop`, like any other change. See [`.github/dependabot.yml`](.github/dependabot.yml).
 
-**Why:** `main` requires the *Version Bump Check* (see [`.github/workflows/ci.yml`](.github/workflows/ci.yml)), which fails any PR that doesn't raise the app version across all three packages. Dependabot never bumps the app version, so its PRs can't merge to `main` directly. `develop` is kept one patch ahead of `main`, so Dependabot PRs inherit that bumped version, pass the check, and merge individually.
-
-**How it flows:**
-
-1. Every Monday, Dependabot opens grouped PRs against `develop`, at most one batched *minor/patch* PR and one isolated *major* PR per ecosystem (Maven, admin npm, public npm, GitHub Actions). See [`.github/dependabot.yml`](.github/dependabot.yml).
-   A **cooldown** holds back releases that are only days old (7 days by default, 3 for patches, 30 for majors), so a compromised publish can't auto-merge into `develop` before it's been noticed. Cooldown applies to version updates only — Dependabot *security* updates bypass it.
+1. Every Monday, Dependabot opens grouped PRs per ecosystem (Maven, the npm workspace at the root, e2e npm, Docker, GitHub Actions): at most one batched *minor/patch* PR and one isolated *major* PR each.
+   A **cooldown** holds back releases that are only days old (7 days by default, 3 for patches, 30 for majors), so a compromised publish can't auto-merge into `develop` before it's been noticed. Cooldown applies to version updates only; Dependabot *security* updates bypass it.
 2. Minor/patch PRs are **auto-merged** into `develop` once CI passes, via [`.github/workflows/dependabot-auto-merge.yml`](.github/workflows/dependabot-auto-merge.yml). Major updates are commented and left open for manual review.
-3. To release the accumulated updates, open a single **`develop → main`** PR. It already carries the version bump, so it passes the Version Bump Check.
-4. After the release merges, reset `develop` back onto `main` and open the next
-   patch cycle:
+3. They reach production with the next release.
+
+## Releases
+
+The version is never bumped in code: `package.json` and `pom.xml` stay at `0.0.0`. The title of the release PR is the version.
+
+1. Open a single **`develop → main`** PR titled `vX.Y.Z`, for example `v1.16.0`. The *Release Title Check* ([`.github/workflows/release-title.yml`](.github/workflows/release-title.yml)) fails unless the title is exactly `vX.Y.Z` and higher than the latest release tag.
+2. Once it is approved and merged, CI reads the version back from the PR title. It tags the images, creates the Sentry releases and creates the GitHub release, whose notes are generated from the PR's commits (dependency updates in their own section). So the PR description needs no change list.
+3. Reset `develop` onto `main`. Release PRs are squash-merged, so `main` holds the release as one new commit and a fast-forward is not possible. First check that nothing landed on `develop` after the release PR's last commit (it would be lost), then:
    ```bash
-   ./scripts/release-reset-develop.sh
+   git checkout develop
+   git fetch origin
+   git reset --hard origin/main
+   git push --force-with-lease origin develop
    ```
-   (Pass an explicit version to override the auto-incremented patch, e.g. `./scripts/release-reset-develop.sh 1.8.0`.)
 
 ## Reporting Bugs
 

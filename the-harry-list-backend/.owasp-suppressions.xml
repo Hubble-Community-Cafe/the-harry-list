@@ -49,4 +49,18 @@
     <cve>CVE-2022-31691</cve>
   </suppress>
 
+  <!-- Reviewed 2026-12-07. -->
+
+  <suppress until="2027-03-07Z">
+    <notes>CVE-2026-144292 is in DOMPurify before 3.5.0, bundled in the Swagger UI webjar (swagger-ui
+    5.36.0 ships DOMPurify 3.4.17; no swagger-ui release ships 3.5.0 yet). It only triggers when
+    sanitize() runs with SAFE_FOR_TEMPLATES and the output, containing nested form elements, is
+    reparsed and compiled by a template engine. Swagger UI never sets SAFE_FOR_TEMPLATES and passes
+    FORBID_TAGS ["style","form"], and Swagger UI is disabled in production (application-prod.properties).
+    Expires 2027-03-07 to force a recheck; the match also disappears once swagger-ui bundles DOMPurify
+    3.5.0 or later (bump swagger-ui.version in pom.xml).</notes>
+    <packageUrl regex="true">^pkg:javascript/DOMPurify@3\.4\..*$</packageUrl>
+    <cve>CVE-2026-144292</cve>
+  </suppress>
+
 </suppressions>
