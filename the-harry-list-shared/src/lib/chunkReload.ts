@@ -4,6 +4,18 @@ const RELOAD_KEY = 'chunkReloadAt';
 
 type ReloadTarget = Pick<Window, 'addEventListener' | 'sessionStorage' | 'location'>;
 
+/** Set once the reload has started; the reload itself resets it with the rest of the page. */
+let reloading = false;
+
+/**
+ * Whether this page is already reloading to fetch a new build. Cancelling the load error leaves
+ * the on-demand page without its module, so React throws on it before the page unloads; Sentry
+ * drops events from then on (see `initSentry`).
+ */
+export function isReloadingForNewBuild(): boolean {
+  return reloading;
+}
+
 /**
  * Pages and widgets that load on demand live in separate files named after their content hash. A
  * tab opened before a deploy still asks for the previous build's files, which no longer exist, so
@@ -17,6 +29,7 @@ export function installChunkReload(target: ReloadTarget = window): void {
     if (Date.now() - lastReload < RELOAD_GUARD_MS) return;
     target.sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
     event.preventDefault();
+    reloading = true;
     target.location.reload();
   });
 }

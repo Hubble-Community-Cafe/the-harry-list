@@ -1,4 +1,5 @@
 import * as Sentry from '@sentry/react';
+import { isReloadingForNewBuild } from './chunkReload';
 import { configuredValue } from './runtimeConfig';
 import { SENTRY_EXTENSION_DENY_URLS, SENTRY_EXTENSION_ERRORS } from './sentryFilters';
 
@@ -15,7 +16,8 @@ export interface SentrySetup {
 /**
  * Starts Sentry with the settings both apps use. Returns whether Sentry is on.
  * Transient network blips (offline, flaky mobile, navigation aborts) and errors thrown by
- * browser extensions are not bugs in our code, so they are dropped.
+ * browser extensions are not bugs in our code, so they are dropped, as is everything after the
+ * page has started reloading for a new build (see `installChunkReload`).
  */
 export function initSentry({ dsn, app, version, environment }: SentrySetup): boolean {
   const configured = configuredValue(dsn);
@@ -33,6 +35,8 @@ export function initSentry({ dsn, app, version, environment }: SentrySetup): boo
       ...SENTRY_EXTENSION_ERRORS,
     ],
     denyUrls: SENTRY_EXTENSION_DENY_URLS,
+    // While the page reloads for a new build, errors from the half-loaded old one are expected.
+    beforeSend: (event) => (isReloadingForNewBuild() ? null : event),
   });
   return true;
 }
