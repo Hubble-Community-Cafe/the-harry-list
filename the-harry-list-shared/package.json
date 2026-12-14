@@ -28,13 +28,13 @@
   },
   "dependencies": {
     "clsx": "^2.1.1",
-    "lucide-react": "^1.84.0",
+    "lucide-react": "^1.88.0",
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@sentry/react": "^11.20.0",
-    "@sentry/vite-plugin": "^11.20.0",
+    "@sentry/react": "^11.23.0",
+    "@sentry/vite-plugin": "^11.23.0",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/react": "^16.3.3",
     "@types/react": "^19.3.3",
@@ -43,16 +43,16 @@
     "eslint": "^10.16.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
-    "globals": "^17.14.0",
+    "globals": "^17.15.0",
     "jsdom": "^31.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0",
-    "vite": "^8.4.0"
+    "vite": "^8.4.2"
   },
   "peerDependencies": {
-    "@sentry/react": "^11.20.0",
+    "@sentry/react": "^11.23.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   }
