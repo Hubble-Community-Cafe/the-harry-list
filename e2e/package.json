@@ -17,7 +17,7 @@
     "@axe-core/playwright": "^4.14.1",
     "@estruyf/github-actions-reporter": "^1.14.1",
     "@playwright/test": "^1.65.2",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "typescript": "~7.0.2"
   }
 }
