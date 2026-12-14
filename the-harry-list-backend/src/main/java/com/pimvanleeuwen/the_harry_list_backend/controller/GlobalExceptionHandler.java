@@ -3,6 +3,7 @@ package com.pimvanleeuwen.the_harry_list_backend.controller;
 import com.pimvanleeuwen.the_harry_list_backend.exception.BusinessRuleException;
 import com.pimvanleeuwen.the_harry_list_backend.exception.NotFoundException;
 import io.sentry.Sentry;
+import org.hibernate.exception.SnapshotIsolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.TypeMismatchException;
@@ -11,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.orm.jpa.JpaSystemException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -85,6 +87,22 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     public ResponseEntity<ProblemDetail> handleAccessDenied() {
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(problem(HttpStatus.FORBIDDEN, "You do not have permission to perform this action"));
+    }
+
+    /**
+     * Two staff members (or a double click) saving the same record at once (409). MariaDB's
+     * snapshot isolation rejects the later write; Hibernate raises
+     * {@link SnapshotIsolationException}, which Spring only wraps in a generic
+     * {@link JpaSystemException}. Other JPA errors stay unexpected.
+     */
+    @ExceptionHandler(JpaSystemException.class)
+    public ResponseEntity<ProblemDetail> handleJpaSystem(JpaSystemException ex) {
+        if (ex.contains(SnapshotIsolationException.class)) {
+            log.info("Concurrent update rejected: {}", ex.getMostSpecificCause().getMessage());
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(problem(HttpStatus.CONFLICT,
+                    "This item was just changed by someone else. Reload it and try again."));
+        }
+        return handleUnexpected(ex);
     }
 
     /** Anything unexpected: 500 with a generic detail, captured by Sentry. */

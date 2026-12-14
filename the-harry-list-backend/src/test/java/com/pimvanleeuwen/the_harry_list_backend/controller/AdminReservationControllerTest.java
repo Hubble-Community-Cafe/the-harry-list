@@ -17,6 +17,7 @@ import com.pimvanleeuwen.the_harry_list_backend.service.EmailNotificationService
 import com.pimvanleeuwen.the_harry_list_backend.service.EmailTemplateService;
 import com.pimvanleeuwen.the_harry_list_backend.service.ReservationLifecycleService;
 import com.pimvanleeuwen.the_harry_list_backend.service.ReservationMapper;
+import org.hibernate.exception.SnapshotIsolationException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -25,10 +26,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.orm.jpa.JpaSystemException;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
@@ -354,6 +357,42 @@ class AdminReservationControllerTest {
             .andExpect(status().isInternalServerError())
             .andExpect(jsonPath("$.detail").value("The email could not be sent. Please try again later."))
             .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("tenant abc"))));
+    }
+
+    @Test
+    @WithMockUser(roles = "EDITOR")
+    void updateCateringArranged_shouldReturnConflictWhenChangedConcurrently() throws Exception {
+        // MariaDB snapshot isolation rejects an update to a row another transaction changed
+        // since this one read it; Spring wraps Hibernate's exception in a JpaSystemException.
+        when(reservationRepository.findById(1L)).thenReturn(Optional.of(sampleReservation));
+        when(reservationRepository.saveAndFlush(any())).thenThrow(new JpaSystemException(
+                new SnapshotIsolationException("could not execute statement",
+                        new SQLException("Record has changed since last read in table 'reservation'", "HY000", 1020),
+                        "update reservation set catering_arranged=? where id=?")));
+
+        mockMvc.perform(patch("/api/admin/reservations/1/catering-arranged")
+                .with(csrf())
+                .param("arranged", "true"))
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.title").value("Conflict"))
+            .andExpect(jsonPath("$.detail").value(
+                    "This item was just changed by someone else. Reload it and try again."));
+
+        verify(auditService, never()).recordAction(any(), any(), any(), any(), any(), any());
+    }
+
+    @Test
+    @WithMockUser(roles = "EDITOR")
+    void updateCateringArranged_shouldStillReturn500ForOtherDatabaseErrors() throws Exception {
+        when(reservationRepository.findById(1L)).thenReturn(Optional.of(sampleReservation));
+        when(reservationRepository.saveAndFlush(any()))
+                .thenThrow(new JpaSystemException(new RuntimeException("connection reset")));
+
+        mockMvc.perform(patch("/api/admin/reservations/1/catering-arranged")
+                .with(csrf())
+                .param("arranged", "true"))
+            .andExpect(status().isInternalServerError())
+            .andExpect(jsonPath("$.detail").value("An unexpected error occurred"));
     }
 
     @Test

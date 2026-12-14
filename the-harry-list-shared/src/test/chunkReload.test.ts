@@ -1,5 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { installChunkReload } from '../lib/chunkReload';
+
+// The reload flag lives in module state (a reload resets it), so each test gets a fresh module.
+let installChunkReload: typeof import('../lib/chunkReload').installChunkReload;
+let isReloadingForNewBuild: typeof import('../lib/chunkReload').isReloadingForNewBuild;
 
 function setup() {
   const events = new EventTarget();
@@ -18,7 +21,9 @@ function setup() {
 }
 
 describe('installChunkReload', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
+    vi.resetModules();
+    ({ installChunkReload, isReloadingForNewBuild } = await import('../lib/chunkReload'));
     window.sessionStorage.clear();
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-09-28T12:00:00Z'));
@@ -48,5 +53,19 @@ describe('installChunkReload', () => {
     vi.advanceTimersByTime(60_000);
     failChunk();
     expect(reload).toHaveBeenCalledTimes(2);
+  });
+
+  it('marks the page as reloading once it starts the reload', () => {
+    const { failChunk } = setup();
+    expect(isReloadingForNewBuild()).toBe(false);
+    failChunk();
+    expect(isReloadingForNewBuild()).toBe(true);
+  });
+
+  it('does not mark the page when it lets a failure through', () => {
+    window.sessionStorage.setItem('chunkReloadAt', String(Date.now()));
+    const { failChunk } = setup();
+    failChunk();
+    expect(isReloadingForNewBuild()).toBe(false);
   });
 });
