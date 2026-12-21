@@ -6,17 +6,19 @@ version: 2
 # Why: `main` requires the "Version Bump Check" (see .github/workflows/ci.yml),
 # which fails on any PR that doesn't bump the app version. `develop` is kept one
 # patch ahead of `main`, so Dependabot PRs inherit that bumped version and pass
-# the check automatically — letting them merge (and auto-merge) individually.
+# the check automatically, letting them merge individually.
 # Releases then flow as a single `develop -> main` PR.
 #
 # Grouping keeps each ecosystem to at most two PRs per run:
-#   * one batched PR for minor/patch updates  -> auto-merged into develop
-#   * one isolated PR for major updates        -> reviewed manually
+#   * one batched PR for minor/patch updates
+#   * one isolated PR for major updates
+# Nothing merges on its own: the maintainer picks the PRs to merge into develop
+# each week, majors included, and releases them together.
 #
-# `cooldown` holds back freshly published releases for a few days. Since the
-# minor/patch group auto-merges, that window is what stops a compromised release
-# reaching `develop` unreviewed. Cooldown applies to version updates only —
-# Dependabot *security* updates bypass it, so genuine fixes are never delayed.
+# `cooldown` holds back freshly published releases for a few days, which gives a
+# compromised release time to be spotted before it is picked. Cooldown applies to
+# version updates only: Dependabot *security* updates bypass it, so genuine fixes
+# are never delayed.
 # ──────────────────────────────────────────────────────────────────────────────
 
 # Reviews: Dependabot's old "reviewers" key is gone; .github/CODEOWNERS requests the owner's review
@@ -41,7 +43,7 @@ updates:
       - "dependencies"
       - "backend"
     groups:
-      # Everything non-major in a single PR (auto-merged into develop)
+      # Everything non-major in a single PR
       backend-minor-patch:
         patterns:
           - "*"

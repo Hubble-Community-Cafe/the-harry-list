@@ -79,8 +79,8 @@ docs: update calendar feed setup instructions
 Dependabot opens its PRs against `develop`, like any other change. See [`.github/dependabot.yml`](.github/dependabot.yml).
 
 1. Every Monday, Dependabot opens grouped PRs per ecosystem (Maven, the npm workspace at the root, e2e npm, Docker, GitHub Actions): at most one batched *minor/patch* PR and one isolated *major* PR each.
-   A **cooldown** holds back releases that are only days old (7 days by default, 3 for patches, 30 for majors), so a compromised publish can't auto-merge into `develop` before it's been noticed. Cooldown applies to version updates only; Dependabot *security* updates bypass it.
-2. Minor/patch PRs are **auto-merged** into `develop` once CI passes, via [`.github/workflows/dependabot-auto-merge.yml`](.github/workflows/dependabot-auto-merge.yml). Major updates are commented and left open for manual review.
+   A **cooldown** holds back releases that are only days old (7 days by default, 3 for patches, 30 for majors), so a compromised publish has time to be noticed before it is merged. Cooldown applies to version updates only; Dependabot *security* updates bypass it.
+2. Nothing is merged automatically. Each week the maintainer picks the PRs to merge into `develop` (minor/patch and majors alike), once all checks including the Playwright E2E suite are green, and releases them together.
 3. They reach production with the next release.
 
 ## Releases
