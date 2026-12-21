@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@azure/msal-browser": "^5.31.2",
-    "@azure/msal-react": "^5.9.0",
+    "@azure/msal-react": "^5.9.1",
     "@sentry/react": "^11.27.0",
     "@tailwindcss/vite": "^4.3.5",
     "lucide-react": "^1.91.0",
