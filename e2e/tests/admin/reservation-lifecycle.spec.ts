@@ -116,6 +116,45 @@ test.describe('admin: reservation lifecycle', () => {
     await captureScreenshot(testInfo, page, '2-removed');
   });
 
+  test('an editor can add a missing PO number to a TU/e invoice', async ({ page, request }, testInfo) => {
+    // Booked before the PO number was asked for, so staff fill it in later.
+    await seedReservation(request, {
+      contactName: 'Invoice Guest',
+      email: 'invoice.guest@example.com',
+      eventTitle: 'TU/e Invoice Booking',
+      description: 'Paid by invoice',
+      eventDate: '2030-11-22',
+      startTime: '14:00',
+      endTime: '16:00',
+      expectedGuests: 30,
+      location: 'HUBBLE',
+      seatingArea: 'INSIDE',
+      paymentOption: 'INVOICE',
+      invoiceType: 'TUE',
+      costCenter: 'CC-12345',
+      status: 'CONFIRMED',
+    });
+
+    await page.goto('/reservations');
+    await page.getByPlaceholder(/Search by name/).fill('TU/e Invoice Booking');
+    await page.getByTestId('reservation-row').filter({ hasText: 'TU/e Invoice Booking' }).click();
+    await expect(page.getByText('CC-12345')).toBeVisible();
+    await expect(page.getByText('PO number', { exact: true })).toHaveCount(0);
+
+    await page.getByTestId('edit-reservation').click();
+    await page.getByLabel('PO number').fill('PO-67890');
+    await captureScreenshot(testInfo, page, '1-po-number-in-editor');
+    await page.getByTestId('edit-save').click();
+    await expect(page.getByTestId('edit-save')).toHaveCount(0);
+
+    // Stored: still there after a reload, and named in words in the change history.
+    await page.reload();
+    await expect(page.getByText('PO number', { exact: true })).toBeVisible();
+    await expect(page.getByText('PO-67890').first()).toBeVisible();
+    await expect(page.getByText('Purchase order number')).toBeVisible();
+    await captureScreenshot(testInfo, page, '2-po-number-saved');
+  });
+
   test('a rejected reservation can be moved back to pending and confirmed', async ({ page, request }, testInfo) => {
     // A rejected event whose date/location changed: staff reopen it rather than
     // asking the customer to re-submit everything.

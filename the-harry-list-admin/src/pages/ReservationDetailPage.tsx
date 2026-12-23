@@ -224,6 +224,7 @@ export function ReservationDetailPage() {
       // Payment
       paymentOption: reservation.paymentOption,
       costCenter: reservation.costCenter || '',
+      purchaseOrderNumber: reservation.purchaseOrderNumber || '',
       invoiceName: reservation.invoiceName || '',
       invoiceAddress: reservation.invoiceAddress || '',
       invoiceType: reservation.invoiceType || '',
@@ -695,6 +696,7 @@ export function ReservationDetailPage() {
           <div className="space-y-4">
             <InfoRow label="Payment method" value={paymentLabel(reservation.paymentOption)} />
             <InfoRow label="Cost centre (kostenplaats)" value={reservation.costCenter} />
+            <InfoRow label="PO number" value={reservation.purchaseOrderNumber} />
             <InfoRow label="Invoice name" value={reservation.invoiceName} />
             <InfoRow label="Invoice address" value={reservation.invoiceAddress} />
             <InfoRow label="Invoice type" value={invoiceTypeLabel(reservation.invoiceType)} />
@@ -1204,6 +1206,17 @@ export function ReservationDetailPage() {
                             type="text"
                             value={editData.costCenter || ''}
                             onChange={(e) => setEditData({ ...editData, costCenter: e.target.value })}
+                            className="input-field"
+                          />
+                        </div>
+                      )}
+                      {editData.invoiceType === 'TUE' && (
+                        <div className="form-group">
+                          <label htmlFor="edit-po-number" className="label">PO number</label>
+                          <input id="edit-po-number"
+                            type="text"
+                            value={editData.purchaseOrderNumber || ''}
+                            onChange={(e) => setEditData({ ...editData, purchaseOrderNumber: e.target.value })}
                             className="input-field"
                           />
                         </div>
