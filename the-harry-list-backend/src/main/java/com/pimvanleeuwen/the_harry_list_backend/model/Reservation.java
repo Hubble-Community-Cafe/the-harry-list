@@ -137,6 +137,11 @@ public class Reservation {
     @Column(name = "cost_center")
     private String costCenter;
 
+    /** TU/e purchase order (PO) number, which must be on the invoice */
+    @Size(max = 100, message = "PO number must not exceed 100 characters")
+    @Column(name = "purchase_order_number", length = 100)
+    private String purchaseOrderNumber;
+
     /** Company name for external invoices */
     @Size(max = 255, message = "Invoice name must not exceed 255 characters")
     @Column(name = "invoice_name")

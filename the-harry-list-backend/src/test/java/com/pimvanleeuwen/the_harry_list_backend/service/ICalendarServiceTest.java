@@ -144,6 +144,15 @@ class ICalendarServiceTest {
     }
 
     @Test
+    void generateCalendarFeed_shouldShowThePoNumberOnlyInTheConfidentialFeed() {
+        sampleReservation.setPurchaseOrderNumber("PO-67890");
+        givenStored(List.of(sampleReservation));
+
+        assertTrue(iCalendarService.generateCalendarFeed(null, null, true).contains("PO number: PO-67890"));
+        assertFalse(iCalendarService.generateCalendarFeed(null, null, false).contains("PO-67890"));
+    }
+
+    @Test
     void generateCalendarFeed_shouldReturnEmptyCalendarWhenNoReservations() {
         // Given
         givenStored(Collections.emptyList());

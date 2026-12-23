@@ -283,6 +283,9 @@ public class ICalendarService {
         if (reservation.getCostCenter() != null && !reservation.getCostCenter().isEmpty()) {
             sb.append("Kostenplaats: ").append(reservation.getCostCenter()).append("\n");
         }
+        if (reservation.getPurchaseOrderNumber() != null && !reservation.getPurchaseOrderNumber().isEmpty()) {
+            sb.append("PO number: ").append(reservation.getPurchaseOrderNumber()).append("\n");
+        }
         if (reservation.getInvoiceName() != null && !reservation.getInvoiceName().isEmpty()) {
             sb.append("Invoice Name: ").append(reservation.getInvoiceName()).append("\n");
         }

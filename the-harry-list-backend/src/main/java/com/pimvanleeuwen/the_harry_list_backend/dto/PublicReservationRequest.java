@@ -93,6 +93,9 @@ public class PublicReservationRequest {
     @Size(max = 100, message = "Cost centre must not exceed 100 characters")
     private String costCenter;
 
+    @Size(max = 100, message = "PO number must not exceed 100 characters")
+    private String purchaseOrderNumber;
+
     @Size(max = 255, message = "Invoice name must not exceed 255 characters")
     private String invoiceName;
 
@@ -139,6 +142,7 @@ public class PublicReservationRequest {
                 .paymentOption(paymentOption)
                 .invoiceType(invoiceType)
                 .costCenter(costCenter)
+                .purchaseOrderNumber(purchaseOrderNumber)
                 .invoiceName(invoiceName)
                 .invoiceAddress(invoiceAddress)
                 .invoiceRemarks(invoiceRemarks)

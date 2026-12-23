@@ -119,6 +119,7 @@ class ReservationTest {
     void paymentFields_shouldWorkCorrectly() {
         // Given
         reservation.setCostCenter("12345");
+        reservation.setPurchaseOrderNumber("PO-67890");
         reservation.setInvoiceName("Invoice Inc.");
         reservation.setInvoiceAddress("123 Main St");
         reservation.setInvoiceType(InvoiceType.EXTERNAL);
@@ -126,6 +127,7 @@ class ReservationTest {
 
         // Then
         assertEquals("12345", reservation.getCostCenter());
+        assertEquals("PO-67890", reservation.getPurchaseOrderNumber());
         assertEquals("Invoice Inc.", reservation.getInvoiceName());
         assertEquals("123 Main St", reservation.getInvoiceAddress());
         assertEquals(InvoiceType.EXTERNAL, reservation.getInvoiceType());
