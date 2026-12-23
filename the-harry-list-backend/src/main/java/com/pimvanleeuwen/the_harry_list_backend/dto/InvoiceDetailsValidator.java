@@ -22,6 +22,9 @@ public class InvoiceDetailsValidator implements ConstraintValidator<ValidInvoice
         if ((type == InvoiceType.TUE || type == InvoiceType.FONTYS) && isBlank(request.getCostCenter())) {
             valid = reject(context, "costCenter", "Cost centre (kostenplaats) is required");
         }
+        if (type == InvoiceType.TUE && isBlank(request.getPurchaseOrderNumber())) {
+            valid = reject(context, "purchaseOrderNumber", "PO number is required");
+        }
         if (type == InvoiceType.EXTERNAL) {
             if (isBlank(request.getInvoiceName())) {
                 valid = reject(context, "invoiceName", "Company name is required");

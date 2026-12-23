@@ -238,6 +238,7 @@ export function ReservationForm({ onSuccess, onOpenPrivacy }: ReservationFormPro
       paymentFields.push('invoiceType');
       if (watchInvoiceType === 'TUE' || watchInvoiceType === 'FONTYS') {
         paymentFields.push('costCenter');
+        if (watchInvoiceType === 'TUE') paymentFields.push('purchaseOrderNumber');
       } else if (watchInvoiceType === 'EXTERNAL') {
         paymentFields.push('invoiceName', 'invoiceAddress');
       }
@@ -421,7 +422,7 @@ export function ReservationForm({ onSuccess, onOpenPrivacy }: ReservationFormPro
         const stepFields: (keyof ReservationFormData)[][] = [
           ['contactName', 'email', 'phoneNumber'],
           ['eventTitle', 'description', 'expectedGuests', 'eventDate', 'startTime', 'endTime', 'longReservationReason', 'location', 'seatingArea'],
-          ['paymentOption', 'invoiceType', 'costCenter', 'invoiceName', 'invoiceAddress'],
+          ['paymentOption', 'invoiceType', 'costCenter', 'purchaseOrderNumber', 'invoiceName', 'invoiceAddress'],
           ['termsAccepted'],
         ];
         const failingStep = stepFields.findIndex(fields => fields.some(f => f in fieldErrors));

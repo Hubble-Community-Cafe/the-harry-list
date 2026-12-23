@@ -10,6 +10,7 @@ export const MAX_LENGTH = {
   description: 5000,
   longReservationReason: 1000,
   costCenter: 100,
+  purchaseOrderNumber: 100,
   invoiceName: 255,
   invoiceAddress: 500,
   invoiceRemarks: 1000,

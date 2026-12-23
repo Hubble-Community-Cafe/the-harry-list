@@ -60,7 +60,7 @@ Content-Type: application/json
 
 `altcha` is required when ALTCHA is enabled (production); get a challenge from `GET /api/public/altcha/challenge`.
 
-When `paymentOption` is `INVOICE`, the invoice details are required too: `invoiceType`, plus `costCenter` for `TUE` and `FONTYS`, or `invoiceName` and `invoiceAddress` for `EXTERNAL`. `termsAccepted` must be `true`. The API enforces the same rules as the form and answers a missing detail with 400 and the field name, for example `{"error": "costCenter: Kostenplaats is required"}`.
+When `paymentOption` is `INVOICE`, the invoice details are required too: `invoiceType`, plus `costCenter` for `TUE` and `FONTYS`, `purchaseOrderNumber` for `TUE`, or `invoiceName` and `invoiceAddress` for `EXTERNAL`. `termsAccepted` must be `true`. The API enforces the same rules as the form and answers a missing detail with 400 and the field name, for example `{"detail": "purchaseOrderNumber: PO number is required"}`.
 
 **Response:**
 ```json
@@ -154,5 +154,5 @@ Authorization: Bearer <access token>
 - seatingArea
 - paymentOption
 - termsAccepted (must be `true`)
-- invoiceType, and costCenter (TUE, FONTYS) or invoiceName and invoiceAddress (EXTERNAL), when paymentOption is INVOICE
+- invoiceType, and costCenter (TUE, FONTYS), purchaseOrderNumber (TUE) or invoiceName and invoiceAddress (EXTERNAL), when paymentOption is INVOICE
 - altcha (when ALTCHA is enabled)

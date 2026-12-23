@@ -27,6 +27,7 @@ export const formSchema = z.object({
   paymentOption: z.string().min(1, 'Please select a payment option'),
   invoiceType: z.string().optional(),
   costCenter: z.string().max(MAX_LENGTH.costCenter, tooLongMessage('Cost centre', 'costCenter')).optional(),
+  purchaseOrderNumber: z.string().max(MAX_LENGTH.purchaseOrderNumber, tooLongMessage('PO number', 'purchaseOrderNumber')).optional(),
   invoiceName: z.string().max(MAX_LENGTH.invoiceName, tooLongMessage('Invoice name', 'invoiceName')).optional(),
   invoiceAddress: z.string().max(MAX_LENGTH.invoiceAddress, tooLongMessage('Invoice address', 'invoiceAddress')).optional(),
   invoiceRemarks: z.string().max(MAX_LENGTH.invoiceRemarks, tooLongMessage('Invoice remarks', 'invoiceRemarks')).optional(),
@@ -50,6 +51,17 @@ export const formSchema = z.object({
         code: z.ZodIssueCode.custom,
         message: 'Cost centre (kostenplaats) is required',
         path: ['costCenter'],
+      });
+    }
+  }
+
+  // PO number required for TUE invoice
+  if (data.paymentOption === 'INVOICE' && data.invoiceType === 'TUE') {
+    if (!data.purchaseOrderNumber || data.purchaseOrderNumber.trim() === '') {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'PO number is required',
+        path: ['purchaseOrderNumber'],
       });
     }
   }

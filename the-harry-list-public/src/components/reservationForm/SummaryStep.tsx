@@ -31,7 +31,7 @@ export function SummaryStep({ activityNotices, submitError, setAltchaPayload, on
     if (opt === 'ONE_PERSON') return 'One person pays at the end';
     if (opt === 'INVOICE') {
       const type = watchInvoiceType;
-      if (type === 'TUE') return `Invoice - TU/e (${getValues('costCenter') || ''})`;
+      if (type === 'TUE') return `Invoice - TU/e (${getValues('costCenter') || ''}, PO number ${getValues('purchaseOrderNumber') || ''})`;
       if (type === 'FONTYS') return `Invoice - Fontys (${getValues('costCenter') || ''})`;
       if (type === 'EXTERNAL') return `Invoice - External (${getValues('invoiceName') || ''})`;
       return 'Invoice';

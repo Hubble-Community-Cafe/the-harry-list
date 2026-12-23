@@ -178,9 +178,21 @@ class PublicReservationControllerTest {
     void submitReservation_tueInvoiceWithoutCostCenter_isRejected() throws Exception {
         sampleRequest.setPaymentOption(PaymentOption.INVOICE);
         sampleRequest.setInvoiceType(InvoiceType.TUE);
+        sampleRequest.setPurchaseOrderNumber("PO-67890");
         submit(sampleRequest)
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.detail").value("costCenter: Cost centre (kostenplaats) is required"));
+    }
+
+    @Test
+    void submitReservation_tueInvoiceWithoutPoNumber_isRejected() throws Exception {
+        sampleRequest.setPaymentOption(PaymentOption.INVOICE);
+        sampleRequest.setInvoiceType(InvoiceType.TUE);
+        sampleRequest.setCostCenter("12345");
+        submit(sampleRequest)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("purchaseOrderNumber: PO number is required"));
+        verify(createReservationService, never()).create(any());
     }
 
     @Test
@@ -219,6 +231,7 @@ class PublicReservationControllerTest {
         sampleRequest.setPaymentOption(PaymentOption.INVOICE);
         sampleRequest.setInvoiceType(InvoiceType.TUE);
         sampleRequest.setCostCenter("12345");
+        sampleRequest.setPurchaseOrderNumber("PO-67890");
 
         submit(sampleRequest).andExpect(status().isCreated());
     }
