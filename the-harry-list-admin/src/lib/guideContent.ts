@@ -447,7 +447,7 @@ export const reservationDetailGuide: GuideSection[] = [
 - **Event details**: title, date, start/end time, location, seating area (Inside / Outside), guest count
 - **Activities**: selected special activities (catering, à la carte, etc.)
 - **Additional notes**: any comments the customer added
-- **Payment**: payment option and invoice details (if applicable)
+- **Payment**: payment option and invoice details (if applicable), such as the cost centre and, for TU/e, the PO number that must be on the invoice
 - **Status history**: who confirmed/rejected and when
 
 ## Unsaved changes

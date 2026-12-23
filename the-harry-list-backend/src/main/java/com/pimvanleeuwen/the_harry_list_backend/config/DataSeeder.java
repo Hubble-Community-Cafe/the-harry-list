@@ -53,6 +53,7 @@ public class DataSeeder implements CommandLineRunner {
         r1.setPaymentOption(PaymentOption.INVOICE);
         r1.setInvoiceType(InvoiceType.TUE);
         r1.setCostCenter("WCS-2024-0142");
+        r1.setPurchaseOrderNumber("PO-2024-0142");
         r1.setTermsAccepted(true);
         reservationRepository.save(r1);
 
@@ -210,6 +211,7 @@ public class DataSeeder implements CommandLineRunner {
         r9.setPaymentOption(PaymentOption.INVOICE);
         r9.setInvoiceType(InvoiceType.TUE);
         r9.setCostCenter("IL-WORKSHOP-2024");
+        r9.setPurchaseOrderNumber("PO-2024-0917");
         r9.setCateringDietaryNotes("3 vegetarian, 2 vegan, 1 gluten-free, 1 nut allergy.");
         r9.setTermsAccepted(true);
         reservationRepository.save(r9);

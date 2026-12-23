@@ -25,6 +25,7 @@ export interface ReservationFormData {
   paymentOption: string;
   invoiceType?: string;
   costCenter?: string;
+  purchaseOrderNumber?: string;
   invoiceName?: string;
   invoiceAddress?: string;
   invoiceRemarks?: string;

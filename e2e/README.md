@@ -163,7 +163,8 @@ faster layers.
 | Admin shows words, not stored codes (status, location, payment, seating, invoice type, activity, role, change history) | `labels` + page tests | n/a | `admin/reservation-lifecycle`, `admin/week-overview` |
 | Edit / permanently delete a reservation (delete asks first and says whether an email goes out; a failed action or save keeps the page and the input) | `ReservationDetailPage` test | `Update`/`DeleteReservationServiceTest` | `admin/reservation-lifecycle` #2 |
 | Seating area (inside/outside) shown in detail (#292) | `ReservationDetailPage` test | n/a | `admin/reservation-lifecycle` #2 |
-| Reopen a rejected or cancelled reservation to pending | `ReservationDetailPage` test | `AdminReservationControllerTest` | `admin/reservation-lifecycle` #3, #4 |
+| PO number on TU/e invoices: required on the public form and by the API, shown, editable and kept by staff edits, in the PDF export and the staff calendar feed | `ReservationForm` + `ReservationDetailPage` tests | `InvoiceDetailsValidatorTest`, `PublicReservationControllerTest`, `ReservationMapperTest`, `PdfExportServiceTest`, `ICalendarServiceTest` | `public/booking-options`, `admin/reservation-lifecycle` #3 |
+| Reopen a rejected or cancelled reservation to pending | `ReservationDetailPage` test | `AdminReservationControllerTest` | `admin/reservation-lifecycle` #4, #5 |
 | Allowed status transitions only (pending to confirmed/rejected, confirmed to cancelled, rejected/cancelled to pending) | n/a | `ReservationStatusTest`, `AdminReservationControllerTest` | `admin/reservation-lifecycle` |
 | Staff edits skip the public form rules (constraints, blocked periods, retired activities) | n/a | `UpdateReservationServiceTest` | n/a |
 | Status-change email + custom message | n/a | `AdminReservationControllerTest` | `admin/status-email` |

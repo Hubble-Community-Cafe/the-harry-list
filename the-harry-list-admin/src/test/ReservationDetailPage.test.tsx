@@ -612,6 +612,61 @@ describe('ReservationDetailPage: action feedback', () => {
   });
 });
 
+describe('ReservationDetailPage: PO number', () => {
+  const tueInvoice = {
+    ...sampleReservation, paymentOption: 'INVOICE', invoiceType: 'TUE',
+    costCenter: '12345', purchaseOrderNumber: 'PO-67890',
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  const openEditor = async () => {
+    vi.mocked(fetchReservation).mockResolvedValueOnce(tueInvoice);
+    renderPage();
+    fireEvent.click(await screen.findByTestId('edit-reservation', {}, { timeout: 3000 }));
+    await screen.findByTestId('edit-save');
+  };
+
+  it('shows the PO number with the payment information', async () => {
+    vi.mocked(fetchReservation).mockResolvedValueOnce(tueInvoice);
+    renderPage();
+
+    expect(await screen.findByText('PO-67890', {}, { timeout: 3000 })).toBeInTheDocument();
+    expect(screen.getByText('PO number')).toBeInTheDocument();
+  });
+
+  it('keeps the stored PO number when saving another change', async () => {
+    vi.mocked(updateReservation).mockResolvedValueOnce(tueInvoice);
+    await openEditor();
+    fireEvent.click(screen.getByTestId('edit-save'));
+
+    await waitFor(() => expect(updateReservation).toHaveBeenCalledWith(
+      1, expect.objectContaining({ purchaseOrderNumber: 'PO-67890' }), false, undefined));
+  });
+
+  it('saves a changed PO number', async () => {
+    vi.mocked(updateReservation).mockResolvedValueOnce(tueInvoice);
+    await openEditor();
+    fireEvent.change(screen.getByLabelText('PO number'), { target: { value: 'PO-11111' } });
+    fireEvent.click(screen.getByTestId('edit-save'));
+
+    await waitFor(() => expect(updateReservation).toHaveBeenCalledWith(
+      1, expect.objectContaining({ purchaseOrderNumber: 'PO-11111' }), false, undefined));
+  });
+
+  it('asks for a PO number only on TU/e invoices', async () => {
+    await openEditor();
+    expect(screen.getByLabelText('PO number')).toBeInTheDocument();
+
+    for (const type of ['FONTYS', 'EXTERNAL']) {
+      fireEvent.change(screen.getByLabelText('Invoice type'), { target: { value: type } });
+      expect(screen.queryByLabelText('PO number')).not.toBeInTheDocument();
+    }
+  });
+});
+
 describe('ReservationDetailPage: readable values', () => {
   beforeEach(() => {
     vi.clearAllMocks();

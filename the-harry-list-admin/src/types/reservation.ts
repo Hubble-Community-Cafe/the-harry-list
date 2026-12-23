@@ -18,6 +18,7 @@ export interface Reservation {
   description?: string;
   paymentOption?: string;
   costCenter?: string;
+  purchaseOrderNumber?: string;
   invoiceName?: string;
   invoiceAddress?: string;
   comments?: string;

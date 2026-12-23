@@ -10,7 +10,7 @@ import java.lang.annotation.Target;
 
 /**
  * Invoice payment needs the details to send the invoice: an invoice type, a cost centre for TU/e and
- * Fontys, and a company name and address for external parties. The same rules as the public form, so
+ * Fontys, a PO number for TU/e, and a company name and address for external parties. The same rules as the public form, so
  * a direct API call cannot skip them. Each missing detail is reported on its own field.
  */
 @Target(ElementType.TYPE)

@@ -89,6 +89,9 @@ export interface SeedReservation {
   location?: string;
   seatingArea: string;
   paymentOption: string;
+  invoiceType?: string;
+  costCenter?: string;
+  purchaseOrderNumber?: string;
   status?: string;
   specialActivities?: string[];
 }

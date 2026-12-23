@@ -320,6 +320,7 @@ public class PdfExportService {
         if (res.getCostCenter() != null && !res.getCostCenter().isEmpty()) {
             addField(rightContent, "Cost Center", res.getCostCenter(), labelFont, valueFont);
         }
+        addField(rightContent, "PO Number", res.getPurchaseOrderNumber(), labelFont, valueFont);
         if (res.getInvoiceName() != null && !res.getInvoiceName().isEmpty()) {
             addField(rightContent, "Invoice Name", res.getInvoiceName(), labelFont, valueFont);
         }
@@ -460,6 +461,9 @@ public class PdfExportService {
             String institution = invoiceType != null ? invoiceType.getDisplayName() : null;
             addInvoiceField(left, "Institution:", institution, fldLabelFont, fldValueFont);
             addInvoiceField(left, "Kostenplaats*:", res.getCostCenter(), fldLabelFont, fldValueFont);
+            if (invoiceType == InvoiceType.TUE) {
+                addInvoiceField(left, "PO number:", res.getPurchaseOrderNumber(), fldLabelFont, fldValueFont);
+            }
         }
 
         // Amount - left blank for physical fill-out, with euro sign

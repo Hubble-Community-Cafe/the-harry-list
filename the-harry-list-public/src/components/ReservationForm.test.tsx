@@ -933,6 +933,42 @@ describe('ReservationForm', () => {
       });
     });
 
+    it('requires a PO number for a TU/e invoice and shows it in the review', async () => {
+      const { user } = renderForm();
+      await waitForFormLoaded();
+      await goToStep4(user);
+
+      await user.click(screen.getByText('Invoice (>50 euros only)'));
+      await waitFor(() => expect(screen.getByText('Invoice type *')).toBeInTheDocument());
+      fireEvent.change(getSelectByName('invoiceType'), { target: { value: 'TUE' } });
+      await user.type(await screen.findByLabelText('Cost centre (kostenplaats) *'), '12345');
+      await user.click(screen.getByRole('button', { name: 'Continue' }));
+
+      expect(await screen.findByText('PO number is required')).toBeInTheDocument();
+      expect(screen.getByLabelText('PO number *')).toHaveAttribute('aria-invalid', 'true');
+      expect(screen.queryByText('Review & confirm')).not.toBeInTheDocument();
+
+      await user.type(screen.getByLabelText('PO number *'), 'PO-67890');
+      await user.click(screen.getByRole('button', { name: 'Continue' }));
+
+      expect(await screen.findByText('Invoice - TU/e (12345, PO number PO-67890)')).toBeInTheDocument();
+    });
+
+    it('does not ask for a PO number on a Fontys invoice', async () => {
+      const { user } = renderForm();
+      await waitForFormLoaded();
+      await goToStep4(user);
+
+      await user.click(screen.getByText('Invoice (>50 euros only)'));
+      await waitFor(() => expect(screen.getByText('Invoice type *')).toBeInTheDocument());
+      fireEvent.change(getSelectByName('invoiceType'), { target: { value: 'FONTYS' } });
+      await user.type(await screen.findByLabelText('Cost centre (kostenplaats) *'), '12345');
+      expect(screen.queryByLabelText('PO number *')).not.toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: 'Continue' }));
+      expect(await screen.findByText('Invoice - Fontys (12345)')).toBeInTheDocument();
+    });
+
     it('shows company fields for External invoice', async () => {
       const { user } = renderForm();
       await waitForFormLoaded();

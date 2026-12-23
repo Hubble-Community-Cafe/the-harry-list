@@ -1,5 +1,6 @@
 package com.pimvanleeuwen.the_harry_list_backend.service;
 
+import com.pimvanleeuwen.the_harry_list_backend.dto.PublicReservationRequest;
 import com.pimvanleeuwen.the_harry_list_backend.dto.Reservation;
 import com.pimvanleeuwen.the_harry_list_backend.model.*;
 import org.junit.jupiter.api.BeforeEach;
@@ -123,6 +124,18 @@ class ReservationMapperTest {
 
         // Then
         assertEquals(ReservationStatus.CONFIRMED, dto.getStatus());
+    }
+
+    @Test
+    void purchaseOrderNumber_survivesFromThePublicRequestToTheEntityAndBack() {
+        Reservation dto = PublicReservationRequest.builder()
+                .paymentOption(PaymentOption.INVOICE).invoiceType(InvoiceType.TUE)
+                .costCenter("12345").purchaseOrderNumber("PO-67890").build().toReservation();
+
+        com.pimvanleeuwen.the_harry_list_backend.model.Reservation entity = mapper.toEntity(dto);
+
+        assertEquals("PO-67890", entity.getPurchaseOrderNumber());
+        assertEquals("PO-67890", mapper.toDto(entity).getPurchaseOrderNumber());
     }
 
     private Reservation createSampleDto() {

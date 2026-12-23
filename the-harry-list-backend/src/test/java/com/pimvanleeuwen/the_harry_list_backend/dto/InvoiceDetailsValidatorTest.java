@@ -20,11 +20,17 @@ class InvoiceDetailsValidatorTest {
 
     private Map<String, String> invoiceErrors(PaymentOption payment, InvoiceType type, String costCenter,
                                               String name, String address) {
+        return invoiceErrors(payment, type, costCenter, "PO-67890", name, address);
+    }
+
+    private Map<String, String> invoiceErrors(PaymentOption payment, InvoiceType type, String costCenter,
+                                              String purchaseOrderNumber, String name, String address) {
         PublicReservationRequest request = PublicReservationRequest.builder()
                 .paymentOption(payment).invoiceType(type).costCenter(costCenter)
+                .purchaseOrderNumber(purchaseOrderNumber)
                 .invoiceName(name).invoiceAddress(address).build();
         return validator.validate(request).stream()
-                .filter(v -> v.getPropertyPath().toString().matches("invoice.*|costCenter"))
+                .filter(v -> v.getPropertyPath().toString().matches("invoice.*|costCenter|purchaseOrderNumber"))
                 .collect(Collectors.toMap(v -> v.getPropertyPath().toString(), ConstraintViolation::getMessage));
     }
 
@@ -47,6 +53,17 @@ class InvoiceDetailsValidatorTest {
         assertEquals(Map.of("costCenter", "Cost centre (kostenplaats) is required"),
                 invoiceErrors(PaymentOption.INVOICE, InvoiceType.FONTYS, null, null, null));
         assertTrue(invoiceErrors(PaymentOption.INVOICE, InvoiceType.TUE, "12345", null, null).isEmpty());
+    }
+
+    @Test
+    void onlyTueNeedsAPoNumber() {
+        for (String missing : new String[]{null, " "}) {
+            assertEquals(Map.of("purchaseOrderNumber", "PO number is required"),
+                    invoiceErrors(PaymentOption.INVOICE, InvoiceType.TUE, "12345", missing, null, null));
+        }
+        assertTrue(invoiceErrors(PaymentOption.INVOICE, InvoiceType.FONTYS, "12345", null, null, null).isEmpty());
+        assertTrue(invoiceErrors(PaymentOption.INVOICE, InvoiceType.EXTERNAL, null, null, "Acme B.V.", "Street 1").isEmpty());
+        assertTrue(invoiceErrors(PaymentOption.INDIVIDUAL, null, null, null, null, null).isEmpty());
     }
 
     @Test

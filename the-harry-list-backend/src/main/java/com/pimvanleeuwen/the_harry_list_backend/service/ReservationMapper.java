@@ -67,6 +67,7 @@ public class ReservationMapper {
         entity.setPaymentOption(dto.getPaymentOption());
         entity.setInvoiceType(dto.getInvoiceType());
         entity.setCostCenter(dto.getCostCenter());
+        entity.setPurchaseOrderNumber(dto.getPurchaseOrderNumber());
         entity.setInvoiceName(dto.getInvoiceName());
         entity.setInvoiceAddress(dto.getInvoiceAddress());
         entity.setInvoiceRemarks(dto.getInvoiceRemarks());
@@ -115,6 +116,7 @@ public class ReservationMapper {
                 .paymentOption(entity.getPaymentOption())
                 .invoiceType(entity.getInvoiceType())
                 .costCenter(entity.getCostCenter())
+                .purchaseOrderNumber(entity.getPurchaseOrderNumber())
                 .invoiceName(entity.getInvoiceName())
                 .invoiceAddress(entity.getInvoiceAddress())
                 .invoiceRemarks(entity.getInvoiceRemarks())

@@ -4,6 +4,8 @@ import org.openpdf.text.pdf.PdfReader;
 import org.openpdf.text.pdf.parser.PdfTextExtractor;
 import com.pimvanleeuwen.the_harry_list_backend.model.BarLocation;
 import com.pimvanleeuwen.the_harry_list_backend.model.CalendarAppointment;
+import com.pimvanleeuwen.the_harry_list_backend.model.InvoiceType;
+import com.pimvanleeuwen.the_harry_list_backend.model.PaymentOption;
 import com.pimvanleeuwen.the_harry_list_backend.model.RecurrenceType;
 import com.pimvanleeuwen.the_harry_list_backend.model.Reservation;
 import com.pimvanleeuwen.the_harry_list_backend.model.ReservationStatus;
@@ -14,6 +16,8 @@ import com.pimvanleeuwen.the_harry_list_backend.repository.ReservationRepository
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -160,6 +164,30 @@ class PdfExportServiceTest {
         assertFalse(text.contains("Plain Drinks"));
     }
 
+    // --- PO number on invoices ---
+
+    @Test
+    void generateDailyReport_showsThePoNumberInTheSummaryAndOnTheInvoiceForm() throws Exception {
+        String text = invoiceReport(InvoiceType.TUE, "PO-67890");
+
+        assertTrue(text.contains("PO Number: PO-67890"), "summary should show the PO number");
+        assertTrue(text.matches("(?s).*PO number:\\s+PO-67890.*"), "invoice form should show the PO number");
+    }
+
+    @Test
+    void generateDailyReport_leavesABlankPoLineForATueInvoiceWithoutOne() throws Exception {
+        String text = invoiceReport(InvoiceType.TUE, null);
+
+        assertFalse(text.contains("PO Number:"), "summary skips an empty PO number");
+        assertTrue(text.matches("(?s).*PO number:\\s+___.*"), "invoice form should leave room to write it");
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = InvoiceType.class, names = "TUE", mode = EnumSource.Mode.EXCLUDE)
+    void generateDailyReport_hasNoPoLineForOtherInvoices(InvoiceType type) throws Exception {
+        assertFalse(invoiceReport(type, null).contains("PO number:"));
+    }
+
     // --- appointment rendering ---
 
     @Test
@@ -261,6 +289,17 @@ class PdfExportServiceTest {
     }
 
     // --- helpers ---
+
+    private String invoiceReport(InvoiceType type, String purchaseOrderNumber) throws IOException {
+        Reservation invoice = reservation("Invoice Drinks", LocalTime.of(18, 0),
+                ReservationStatus.CONFIRMED, Set.of());
+        invoice.setPaymentOption(PaymentOption.INVOICE);
+        invoice.setInvoiceType(type);
+        invoice.setCostCenter("12345");
+        invoice.setPurchaseOrderNumber(purchaseOrderNumber);
+        givenStored(List.of(invoice));
+        return extractText(pdfExportService.generateDailyReport(REPORT_DATE, BarLocation.HUBBLE, false, false));
+    }
 
     private CalendarAppointment appointment(String title, String description, LocalTime start,
                                             LocalTime end, BarLocation location) {

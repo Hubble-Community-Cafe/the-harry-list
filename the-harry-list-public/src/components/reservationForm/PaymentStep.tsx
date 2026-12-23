@@ -103,6 +103,20 @@ export function PaymentStep({ formOptions, optionsLoading }: PaymentStepProps) {
                 </div>
               )}
 
+              {/* TUE: purchase order (PO) number */}
+              {watchInvoiceType === 'TUE' && (
+                <div className="form-group">
+                  <label htmlFor="purchaseOrderNumber" className="label">PO number *</label>
+                  <input
+                    type="text"
+                    {...register('purchaseOrderNumber')} maxLength={MAX_LENGTH.purchaseOrderNumber} id="purchaseOrderNumber" {...fieldA11y(errors, 'purchaseOrderNumber')}
+                    className="input-field"
+                    placeholder="e.g., PO-12345"
+                  />
+                  <FieldError errors={errors} name="purchaseOrderNumber" />
+                </div>
+              )}
+
               {/* EXTERNAL: Company name, address, remarks */}
               {watchInvoiceType === 'EXTERNAL' && (
                 <div className="space-y-4">
